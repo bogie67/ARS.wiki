@@ -6,15 +6,6 @@
     mantra g action asset:articolo
     mantra g container asset:rubrica
     mantra g action asset:rubrica
-aa
-  
-    mantra g collection articoli -s collection2
-
-    mantra g collection articoli
-    mantra g publication articoli
-    mantra g method articoli
-
-    meteor remove autopublish
 
 client/modules/asset/components/articolo.jsx
 
@@ -34,23 +25,39 @@ client/modules/asset/components/articolo.jsx
 
     export default Articolo;
 
+aa
+
+    mantra g publication articoli
+
+server/publications/articoli.js
+
+    import {Articoli} from '/lib/collections';
+    import {Meteor} from 'meteor/meteor';
+    import {check} from 'meteor/check';
+
+    export default function () {
+      Meteor.publish('articolo', function (articoloId) {
+        check(articoloId, String);
+        const selector = {_id: articoloId};
+        return Articoli.find(selector);
+      });
+    }
+
 client/modules/asset/containers/articolo.js
 
     import {useDeps, composeAll, composeWithTracker, compose} from 'mantra-core';
-
     import Articolo from '../components/articolo.jsx';
 
     export const composer = ({context}, onData) => {
       const {Meteor, Collections} = context();
-
-      const {Meteor, Collections} = context();
-      if (Meteor.subscribe('entries.single', entryId).ready()) {
-        const entry = Collections.Entries.findOne(entryId);
+      
+      if (Meteor.subscribe('articolo', articoloId).ready()) {
+        const articolo = Collections.Articoli.findOne(articoloId);
         onData(null, {entry});
       } else {
-        const entry = Collections.Entries.findOne(entryId);
+        const articolo = Collections.Articoli.findOne(articoloId);
         if (entry) {
-          onData(null, {entry});
+          onData(null, {articolo});
         } else {
           onData();
         }
@@ -65,3 +72,10 @@ client/modules/asset/containers/articolo.js
       composeWithTracker(composer),
       useDeps(depsMapper)
     )(Articolo);
+
+
+gg
+
+    mantra g method articoli
+
+    meteor remove autopublish
