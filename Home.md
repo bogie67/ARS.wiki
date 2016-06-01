@@ -9,12 +9,15 @@
 aa
   
     mantra g collection articoli -s collection2
+
+    mantra g collection articoli
     mantra g publication articoli
     mantra g method articoli
 
     meteor remove autopublish
 
 client/modules/asset/components/articolo.jsx
+
     import React from 'react';
 
     export default class Articolo extends React.Component {
@@ -29,35 +32,36 @@ client/modules/asset/components/articolo.jsx
       }
     }
 
-
     export default Articolo;
 
-client/modules/asset/components/rubrica.jsx
+client/modules/asset/containers/articolo.js
 
-    import React from 'react';
-    import Articolo from './articolo.jsx';
+   import {useDeps, composeAll, composeWithTracker, compose} from 'mantra-core';
 
-    class Rubrica extends React.Component {
-      render() {
-        // var articoli = this.props.articoli; // `viewer` is the active user
+    import Articolo from '../components/articolo.jsx';
 
-        var articoli = [
-          {titolo: 'Titolo1', testo: 'Testo1'}
-        ];
-        return (
-          <div>
-            {articoli.map(articolo => <Articolo articolo={articolo} />)}
-          </div>
-        );
+    export const composer = ({context}, onData) => {
+      const {Meteor, Collections} = context();
+
+      const {Meteor, Collections} = context();
+      if (Meteor.subscribe('entries.single', entryId).ready()) {
+        const entry = Collections.Entries.findOne(entryId);
+        onData(null, {entry});
+      } else {
+        const entry = Collections.Entries.findOne(entryId);
+        if (entry) {
+          onData(null, {entry});
+        } else {
+          onData();
+        }
       }
+    };
 
-      loadMore() {
-        // TODO: fetch more stories
-      }
-    }
+    export const depsMapper = (context, actions) => ({
+      context: () => context
+    });
 
-    export default Rubrica;
-
-
-
-
+    export default composeAll(
+      composeWithTracker(composer),
+      useDeps(depsMapper)
+    )(Articolo);
