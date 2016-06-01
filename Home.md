@@ -76,6 +76,30 @@ client/modules/asset/containers/articolo.js
 
 gg
 
+server/publications/articoli.js
+
+    import {Articoli} from '/lib/collections';
+    import {Meteor} from 'meteor/meteor';
+    import {check} from 'meteor/check';
+
+    export default function () {
+      Meteor.publish('articolo', function (articoloId) {
+        check(articoloId, String);
+        const selector = {_id: articoloId};
+        return Articoli.find(selector);
+      });
+
+      Meteor.publish('articoli', function () {
+        const selector = {};
+        const options = {
+          fields: {_id: 1, title: 1},
+          sort: {createdAt: -1},
+          limit: 10
+        };
+        return Articoli.find(selector, options);
+      });
+    }
+
     mantra g method articoli
 
     meteor remove autopublish
