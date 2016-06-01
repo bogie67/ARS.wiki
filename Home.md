@@ -36,7 +36,7 @@ client/modules/asset/components/articolo.jsx
 
 client/modules/asset/containers/articolo.js
 
-   import {useDeps, composeAll, composeWithTracker, compose} from 'mantra-core';
+    import {useDeps, composeAll, composeWithTracker, compose} from 'mantra-core';
 
     import Articolo from '../components/articolo.jsx';
 
